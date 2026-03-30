@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Anxious Generation - VisionOS Spatial UI</title>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ====== RESET & ANTI-BUG BASE ====== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  /* VISION OS SPATIAL PALETTE */
+  --bg-dark: #000000;
+  
+  /* The Glass Panel */
+  --glass-bg: rgba(40, 40, 45, 0.4); /* Darker, more transparent glass */
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  
+  /* Spatial Ambient Lights (Subtle & Deep) */
+  --orb-blue: #0A84FF;
+  --orb-purple: #5E5CE6;
+  --orb-teal: #64D2FF;
+  
+  /* Text */
+  --text-pure: #FFFFFF;
+  --text-muted: #EBEBF5; /* iOS Secondary Text */
+  --accent: #64D2FF; /* Apple Spatial Teal */
+}
+
+body {
+  background-color: var(--bg-dark);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 50px 20px; gap: 40px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Deep Space Background for VisionOS feel */
+  background-image: radial-gradient(circle at 50% 50%, #111118 0%, #000000 100%);
+}
+
+.slide-label {
+  color: #8E8E93; font-family: 'Montserrat', sans-serif;
+  font-size: 10px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: -25px; align-self: flex-start;
+}
+
+/* ====== VISION OS SPATIAL GLASS PANEL ====== */
+.slide {
+  width: 420px;
+  height: 520px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  
+  /* BOX TYPE (NO CURVES) AS REQUESTED */
+  border-radius: 0px !important; 
+  
+  background: var(--glass-bg);
+  /* Intense Blur for VisionOS Depth */
+  backdrop-filter: blur(50px) saturate(150%);
+  -webkit-backdrop-filter: blur(50px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 
+    inset 0 1px 1px rgba(255,255,255,0.2), 
+    0 30px 60px rgba(0,0,0,0.9),
+    0 0 40px rgba(100, 210, 255, 0.1); /* Subtle ambient glow */
+  
+  /* Setup for 3D elements inside */
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+/* ====== SPATIAL AMBIENT ORBS (Behind the glass) ====== */
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(70px); opacity: 0.5; z-index: -1;
+  pointer-events: none;
+}
+.orb-1 { width: 300px; height: 300px; background: var(--orb-blue); top: -100px; left: -50px; }
+.orb-2 { width: 250px; height: 250px; background: var(--orb-purple); bottom: -80px; right: -50px; opacity: 0.4;}
+.orb-3 { width: 200px; height: 200px; background: var(--orb-teal); top: 30%; left: -50px; opacity: 0.3;}
+
+/* ====== CONTENT WRAPPER ====== */
+.sc {
+  position: relative; z-index: 10; height: 100%;
+  display: flex; flex-direction: column;
+  padding: 35px 30px 25px 30px; 
+  /* Spatial Hover Effect - Pushing content forward */
+  transform: translateZ(30px);
+}
+.sc.center { align-items: center; justify-content: center; text-align: center; }
+
+/* Giant Background Spatial Number */
+.bg-num {
+  position: absolute; right: 20px; top: 20px;
+  font-family: -apple-system, sans-serif; font-size: 130px;
+  font-weight: 800; color: rgba(255, 255, 255, 0.03);
+  line-height: 0.8; z-index: 1; pointer-events: none;
+  transform: translateZ(10px); /* Sits slightly behind main text */
+}
+
+/* ====== TYPOGRAPHY SYSTEM ====== */
+/* Floating Spatial Badge */
+.eyebrow {
+  display: inline-block; font-family: 'Montserrat', sans-serif;
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase; 
+  color: var(--text-pure); font-weight: 700; margin-bottom: 15px; 
+  background: rgba(255, 255, 255, 0.1);
+  padding: 6px 14px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+
+/* 🟢 PERFECT TAMIL HEADING 🟢 */
+.hl {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 22px !important; /* Perfect size */
+  font-weight: 800 !important; 
+  line-height: 1.35 !important; 
+  color: var(--text-pure) !important; 
+  margin-bottom: 12px !important;
+  text-align: left !important;
+  text-rendering: auto !important;
+  -webkit-font-smoothing: antialiased !important;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5); /* Spatial depth */
+}
+.hl .acc { color: var(--accent) !important; text-shadow: 0 0 20px rgba(100, 210, 255, 0.6);}
+
+.divider {
+  width: 50px; height: 3px; border-radius: 2px;
+  background: var(--text-pure); opacity: 0.7;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+
+/* 🟢 PERFECT TAMIL BODY (NO SPACE ISSUES) 🟢 */
+.body {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 14px !important; 
+  line-height: 1.65 !important; 
+  word-spacing: normal !important; /* Natural Spacing */
+  letter-spacing: normal !important; 
+  color: rgba(235, 235, 245, 0.95) !important; 
+  text-align: left !important; /* Neatly Left Aligned */
+  font-weight: 500 !important; 
+  margin-bottom: auto !important; 
+  text-rendering: auto !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+
+/* Spatial Glass Quote Box */
+.qt {
+  margin-top: 15px; 
+  padding: 14px 18px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05); /* Very subtle glass */
+  border-left: 3px solid var(--accent);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 10px 20px rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.qt p {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px; font-style: italic; font-weight: 500; 
+  color: var(--accent); line-height: 1.5; letter-spacing: 0.5px;
+}
+
+/* ====== COVER SLIDE SPECIFICS ====== */
+.cv-badge {
+  font-family: 'Montserrat', sans-serif; font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: #000; font-weight: 800; background: var(--text-pure);
+  padding: 6px 16px; border-radius: 20px; margin-bottom: 25px;
+  box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+}
+.cv-title {
+  font-family: -apple-system, sans-serif; font-size: 38px; font-weight: 900; color: var(--text-pure);
+  text-align: center; line-height: 1.15; letter-spacing: -1px;
+  text-transform: uppercase; margin-bottom: 15px;
+  text-shadow: 0 10px 20px rgba(0,0,0,0.8);
+}
+.cv-author {
+  font-family: 'Montserrat', sans-serif; font-size: 12px; letter-spacing: 6px; color: var(--accent);
+  text-transform: uppercase; font-weight: 700; margin-bottom: 25px;
+}
+.cv-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%;
+  margin-top: auto; padding-top: 15px;
+}
+.cv-item { 
+  background: rgba(255, 255, 255, 0.08); padding: 12px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.1); text-align: center; 
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.cv-label { font-family: 'Montserrat', sans-serif; font-size: 8px; color: rgba(235, 235, 245, 0.6); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; font-weight: 700;}
+.cv-val { font-family: -apple-system, sans-serif; font-size: 14px; color: var(--text-pure); font-weight: 800;}
+
+/* ====== CTA SLIDE SPECIFICS (Spatial Adapted) ====== */
+.cta-icon { font-size: 32px; text-align: center; margin-bottom: 10px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5)); }
+.cta-title {
+  font-family: -apple-system, sans-serif; font-size: 24px; font-weight: 900;
+  color: var(--text-pure); text-align: center;
+  line-height: 1.1; margin-bottom: 8px;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.cta-eyebrow {
+  font-family: 'Montserrat', sans-serif; font-size: 10px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--accent);
+  text-align: center; margin-bottom: 15px; font-weight: 700;
+}
+.cta-row {
+  display: flex; gap: 12px; width: 100%;
+  justify-content: center; margin-bottom: 15px;
+}
+/* Spatial Hover Buttons */
+.cta-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  flex: 1; padding: 14px 0; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  cursor: pointer; transition: all 0.3s ease;
+}
+.cta-btn:hover { background: rgba(255, 255, 255, 0.15); transform: translateZ(10px); }
+.cta-btn .bi { font-size: 18px; }
+.cta-btn .bl {
+  font-family: 'Montserrat', sans-serif; font-size: 9px; letter-spacing: 2px; font-weight: 800;
+  color: var(--text-pure); text-transform: uppercase;
+}
+
+.cta-body {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important; color: var(--text-muted) !important;
+  text-align: center !important; line-height: 1.9 !important; margin-bottom: 15px !important; font-weight: 500 !important;
+}
+.cta-body strong { color: var(--text-pure) !important; font-weight: 800 !important; }
+
+/* Spatial Suggestion Box */
+.sug {
+  padding: 12px 15px; border-radius: 12px; width: 100%; margin-bottom: 12px;
+  background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+}
+.sug p {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11.5px !important; font-weight: 500 !important;
+  color: var(--text-muted) !important; text-align: center !important; line-height: 1.8 !important;
+}
+.sug p strong { color: var(--accent) !important; font-weight: 800 !important; }
+
+.handle {
+  font-family: 'Montserrat', sans-serif; font-size: 9px; letter-spacing: 4px; font-weight: 700;
+  color: rgba(255,255,255,0.3); text-transform: uppercase; text-align: center;
+}
+</style>
+</head>
+<body>
+
+<p class="slide-label">Slide 01 — Cover</p>
+<div class="slide">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  
+  <div class="sc center">
+    <div class="cv-badge">Mental Health</div>
+    <div class="cv-title">The Anxious<br>Generation</div>
+    <div class="cv-author">Jonathan Haidt</div>
+    
+    <div style="font-family: system-ui; font-size: 13.5px; color: var(--text-muted); font-style: italic; font-weight: 500; margin-bottom: 20px;">
+      திரைக்குப் பின்னால் தொலைந்த தலைமுறை...
+    </div>
+    
+    <div class="cv-grid">
+      <div class="cv-item">
+        <div class="cv-label">Published</div>
+        <div class="cv-val">2024</div>
+      </div>
+      <div class="cv-item">
+        <div class="cv-label">Genre</div>
+        <div class="cv-val">Psychology</div>
+      </div>
+      <div class="cv-item" style="grid-column: span 2;">
+        <div class="cv-label">Core Concept</div>
+        <div class="cv-val" style="color: var(--accent);">Impact of Digital World</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="slide-label">Slide 02 — Content</p>
+<div class="slide">
+  <div class="orb orb-1" style="opacity: 0.3;"></div><div class="orb orb-2"></div>
+  <div class="bg-num">01</div>
+  
+  <div class="sc">
+    <div class="eyebrow">01 / 05 · Real World</div>
+    <div class="hl">நிஜ உலக அனுபவமே <span class="acc">உயிர்</span></div>
+    <div class="divider"></div>
+    <div class="body">மனித மூளை நேரடித் தொடர்புகளால் (Face-to-face) வளரக்கூடியது. திரையில் பார்க்கும் படங்கள் அல்லது வீடியோக்கள் ஒருபோதும் நிஜமான அனுபவத்திற்கு ஈடாகாது. முடிந்தவரை மண்ணோடும், மனிதர்களோடும் நேரடியாகக் கலந்து பழகுவதே மன ஆரோக்கியத்திற்கு முதல் மருந்து.</div>
+    <div class="qt"><p>"We have overprotected children in the real world and underprotected them in the virtual world."</p></div>
+  </div>
+</div>
+
+<p class="slide-label">Slide 03 — Content</p>
+<div class="slide">
+  <div class="orb orb-3" style="top: -50px; right: -50px;"></div><div class="orb orb-1" style="bottom: -50px;"></div>
+  <div class="bg-num">02</div>
+  
+  <div class="sc">
+    <div class="eyebrow">02 / 05 · Attention</div>
+    <div class="hl">கவனச் சிதறலே <span class="acc">எதிரி</span></div>
+    <div class="divider"></div>
+    <div class="body">சமூக வலைதள அல்காரிதம்கள் நம் கவனத்தைத் திருடுவதற்காகவே வடிவமைக்கப்பட்டுள்ளன. உங்கள் கவனம் சிதறும்போது உங்கள் ஆழமான சிந்தனைத் திறன் (Deep Thinking) குறைகிறது. உங்கள் நேரத்தையும் கவனத்தையும் நீங்களே தீர்மானியுங்கள்; இயந்திரங்களிடம் அதை விட்டுவிடாதீர்கள்.</div>
+    <div class="qt"><p>"A generation raised on constant interruption is losing the capacity for deep focus and sustained thought."</p></div>
+  </div>
+</div>
+
+<p class="slide-label">Slide 04 — Content</p>
+<div class="slide">
+  <div class="orb orb-2" style="top: -20px; left: -50px;"></div><div class="orb orb-3" style="bottom: 20px; right: -20px;"></div>
+  <div class="bg-num">03</div>
+  
+  <div class="sc">
+    <div class="eyebrow">03 / 05 · Sleep</div>
+    <div class="hl">தூக்கத்தின் <span class="acc">புனிதத்தன்மை</span></div>
+    <div class="divider"></div>
+    <div class="body">தூங்குவதற்கு ஒரு மணி நேரத்திற்கு முன்னரே போனைத் தூக்கி எறியுங்கள். நீல நிற ஒளி (Blue light) உங்கள் மூளையை ஏமாற்றித் தூக்கத்தைக் கெடுக்கிறது. ஆழ்ந்த உறக்கம் இல்லாத மனது எப்போதுமே பதட்டமாகவே இருக்கும். அமைதியான உறக்கமே உங்கள் ஆன்மாவைச் சீராக்கும்.</div>
+    <div class="qt"><p>"Sleep deprivation is the hidden epidemic of the digital age, silently destroying mental resilience."</p></div>
+  </div>
+</div>
+
+<p class="slide-label">Slide 05 — Content</p>
+<div class="slide">
+  <div class="orb orb-1" style="top: 30%; right: -50px;"></div><div class="orb orb-2" style="bottom: -50px; left: -20px;"></div>
+  <div class="bg-num">04</div>
+  
+  <div class="sc">
+    <div class="eyebrow">04 / 05 · Comparison</div>
+    <div class="hl">ஒப்பீடு எனும் <span class="acc">நஞ்சு</span></div>
+    <div class="divider"></div>
+    <div class="body">மற்றவர்களின் 'Highlight Reel'-ஐ (அழகான தருணங்களை) பார்த்து உங்கள் நிஜ வாழ்க்கையை ஒப்பிடாதீர்கள். திரையில் பார்ப்பது பெரும்பாலும் போலியானது. உங்களை நீங்களே நேசிக்கக் கற்றுக்கொள்ளுங்கள்; மற்றவர்களின் லைக்குகளுக்காக உங்கள் மதிப்பைக் குறைத்துக் கொள்ளாதீர்கள்.</div>
+    <div class="qt"><p>"Social media has turned childhood into a constant performance, where everyone is competing for likes."</p></div>
+  </div>
+</div>
+
+<p class="slide-label">Slide 06 — Content</p>
+<div class="slide">
+  <div class="orb orb-3" style="top: -50px; left: 30%;"></div><div class="orb orb-1" style="bottom: -50px; right: -50px;"></div>
+  <div class="bg-num">05</div>
+  
+  <div class="sc">
+    <div class="eyebrow">05 / 05 · Detox</div>
+    <div class="hl">டிஜிட்டல் <span class="acc">டிடாக்ஸ்</span></div>
+    <div class="divider"></div>
+    <div class="body">வாரம் ஒரு முறையாவது போன் இல்லாத ஒரு நாளைக் கொண்டாடுங்கள். மௌனமாகவும், இயற்கையோடும் செலவிடும் அந்த நேரம் உங்கள் மூளைக்கு ஒரு புதிய ஆற்றலைக் கொடுக்கும். தொழில்நுட்பம் ஒரு கருவியாக இருக்க வேண்டுமே தவிர, அது நம்மை ஆளும் முதலாளியாக மாறக்கூடாது.</div>
+    <div class="qt"><p>"We must intentionally create phone-free zones to reclaim our humanity and our peace of mind."</p></div>
+  </div>
+</div>
+
+<p class="slide-label">Slide 07 — CTA</p>
+<div class="slide">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  
+  <div class="sc center">
+    <div class="cta-icon">✨</div>
+    <div class="cta-title">THE ANXIOUS GENERATION</div>
+    <div class="cta-eyebrow">உங்கள் ஆதரவுக்கு நன்றி</div>
+    
+    <div class="divider" style="width: 40px; margin: 0 auto 15px;"></div>
+    
+    <div class="cta-row">
+      <div class="cta-btn"><div class="bi">❤️</div><div class="bl">React</div></div>
+      <div class="cta-btn"><div class="bi">💬</div><div class="bl">Comment</div></div>
+      <div class="cta-btn"><div class="bi">🔁</div><div class="bl">Share</div></div>
+    </div>
+    
+    <div class="cta-body">
+      எப்பவும் போல உங்க <strong>Support கொடுங்க.</strong><br>
+      <strong>React & Comment பண்ணுங்க.</strong><br>
+      முக்கியமா <strong>Share பண்ணுங்க!</strong> 🙏
+    </div>
+    
+    <div class="sug">
+      <p>📚 உங்களுக்கு விருப்பமான Books எதும்<br>
+      Suggest பண்றது இருந்தா <strong>Comment பண்ணுங்க</strong> —<br>
+      அதையும் Post பண்ணலாம்! ✨</p>
+    </div>
+    
+    <div class="handle">@உன் handle இங்க</div>
+  </div>
+</div>
+
+</body>
+</html>
